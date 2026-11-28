@@ -173,7 +173,7 @@ NATIVE_PKGS=(
   'pastel'
   'pavucontrol'
   'perl'
-  'pinta'
+  #'pinta'
   'pipewire-alsa'
   'pipewire-pulse'
   'pkgfile'
@@ -261,9 +261,9 @@ NATIVE_PKGS=(
 )
 
 AUR_PKGS=(
-  'ai.storyteller.photocraft'
+  'photocraft-bin'
   'bibata-cursor-theme-bin'
-  'duplicati-bin'
+  #'duplicati-bin'
   'gnome-encfs-manager-bin'
   # 'hourglass-git'
   'luckybackup'
