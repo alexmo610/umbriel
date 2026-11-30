@@ -5,6 +5,7 @@ set -euo pipefail
 # CachyOS x86_64 + Umbriel 0.1.0 (Wayland) — kompletní instalační script
 # Vygenerováno z aktuálního systému: všechny explicitně nainstalované
 # programy (nativní repozitáře + AUR) + Wayland základ + Umbriel.
+# Aktualizováno: 30. 11. 2026 — seznam balíčků podle aktuálního systému.
 #
 # Použití na ČERSTVÉM CachyOS x86_64:  bash install-cachyos-umbriel.sh
 # Na některých balíčcích vyžaduje sudo (nebo spusť jako root).
@@ -117,15 +118,15 @@ REPO_PACKAGES=(
   filelight
   firefox
   firefox-i18n-cs
-  flameshot
+  # flameshot
   fprintd
   fsarchiver
   ghostty
-  gimp
+  #gimp
   git
   glances
   gnome-disk-utility
-  grsync
+  #grsync
   grub
   grub-btrfs-support
   grub-hook
@@ -159,8 +160,8 @@ REPO_PACKAGES=(
   libdvdcss
   libgsf
   libopenraw
-  libreoffice-fresh
-  libreoffice-fresh-cs
+  #libreoffice-fresh
+  #libreoffice-fresh-cs
   linux-cachyos
   linux-cachyos-headers
   linux-cachyos-lts
@@ -172,11 +173,11 @@ REPO_PACKAGES=(
   lvm2
   man-db
   man-pages
-  mc
+  #mc
   mdadm
   meld
   mesa-utils
-  micro
+  #micro
   mission-center
   mkinitcpio
   modemmanager
@@ -200,17 +201,17 @@ REPO_PACKAGES=(
   noto-fonts-emoji
   nss-mdns
   okular
-  ollama
-  ollama-rocm
+  #ollama
+  #ollama-rocm
   opencl-mesa
-  opencode
+  #opencode
   openssh
   os-prober
   pacman-contrib
   pastel
   pavucontrol
   perl
-  pinta
+  #pinta
   pipewire-alsa
   pipewire-pulse
   pkgfile
@@ -253,6 +254,8 @@ REPO_PACKAGES=(
   sysfsutils
   telegram-desktop
   termdown
+  tesseract
+  tesseract-data-ces
   texinfo
   tlp
   ttf-bitstream-vera
@@ -300,10 +303,18 @@ REPO_PACKAGES=(
 
 # --- balíčky z AUR -----------------------------------------------------
 AUR_PACKAGES=(
-  ai.storyteller.artcraft-launcher
+  #ai.storyteller.artcraft-launcher
+  #ai.storyteller.cadcraft
+  #ai.storyteller.filmcraft
+  #ai.storyteller.pdfcraft
+  #ai.storyteller.photocraft
+  #ai.storyteller.soundcraft
   bibata-cursor-theme-bin
+  #deckcraft-bin
   #duplicati-bin
   gnome-encfs-manager-bin
+  #gridcraft-bin
+  #hex-bin
   #hourglass-git
   luckybackup
   megasync-bin
@@ -321,6 +332,7 @@ AUR_PACKAGES=(
   #streamripper
   #streamtuner2
   #tributary
+  #wordcraft-bin
   ytdlp-gui
 )
 
