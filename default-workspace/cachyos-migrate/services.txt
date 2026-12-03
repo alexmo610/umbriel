@@ -1,0 +1,15 @@
+# Služby, které se mají po instalaci zapnout (--services).
+# Vypnuté = zakomentované. Uprav podle potřeby.
+# Pozn.: tlp a power-profiles-daemon se navzájem bijí - zapínej jen jedno.
+
+bluetooth.service
+cups.service
+duplicati.service
+libvirtd.service
+ollama.service
+sshd.service
+ufw.service
+
+# tlp.service            # jen pokud nepoužíváš power-profiles-daemon
+# systemd-timesyncd.service
+# avahi-daemon.service

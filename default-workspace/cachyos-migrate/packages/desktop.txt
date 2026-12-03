@@ -1,0 +1,24 @@
+# Desktop / session - instaluje se JEN s přepínačem --desktop
+#
+# Tohle je tvoje sestava: umbriel (Wayland compositor) + CachyOS Niri/Noctalia.
+# Nová CachyOS umí desktop vybrat v instalátoru, takže je to oddělené od zbytku:
+#   ./install-packages.sh --desktop -y
+# Použij --desktop jen tehdy, když na novém systému chceš stejný desktop.
+#
+# Odškrtávání (#) tu funguje stejně jako v ostatních seznamech.
+
+# --- přihlašovací správce ---
+sddm
+
+# --- okenní manažer / compositor ---
+umbriel
+niri                      # táhne se jako závislost umbrielu, pro jistotu explicitně
+cachyos-niri-noctalia     # CachyOS nastavení pro Niri + Noctalia
+xwayland-satellite        # X11 aplikace pod Waylandem (volitelná závislost umbrielu)
+
+# --- volitelné: kosmetika a systémové doladění desktopu ---
+# CachyOS to obvykle nainstaluje samo, ale dá se to přidat i takhle.
+#cachyos-wallpapers
+#cachyos-settings
+#cachyos-drm-awaiter
+#noctalia-shell
