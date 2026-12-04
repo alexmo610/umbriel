@@ -27,9 +27,15 @@
 
 #[include.optional]
 #files = ["noctalia.toml"]
+[include]
+files = [
+    "shaders/community/cursor/trail/effect.toml",
+    "shaders/community/cursor/glow/effect.toml",
+    "shaders/community/cursor/trail-path/effect.toml",
+]
+
 [include.optional]
 files = [
-    "/usr/share/umbriel/effects/cursor/trail/effect.toml",
     "/usr/share/umbriel/effects/border/pulse/effect.toml",
     "noctalia.toml",
 ]
@@ -236,8 +242,8 @@ natural_scroll = true
 # pokud ji chceš, doinstaluj: yay -S bibata-cursor-theme-bin
 #theme = "capitaine-cursors-light"
 #theme = "Bibata-Modern-Ice"
-theme = "Bibata-Modern-Classic"
-size = 20
+theme = "capitaine-cursors-light"
+size = 36
 
 # https://docs.noctalia.dev/umbriel/input/
 # nakopírovaná myš
@@ -292,6 +298,10 @@ size = 20
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 "Mod+x" = { action = "spawn noctalia msg panel-toggle session" }
+
+# Kreslení po obrazovce (Noctalia annotate)
+"Print" = { action = "spawn noctalia msg annotate", repeat = false }
+"Mod+Shift+P" = { action = "spawn noctalia msg panel-toggle crian/screenshot-menu:panel", repeat = false }
 
 #"Mod+Shift+S" = { action = "spawn noctalia msg settings-toggle" }
 "Mod+Shift+S" = "spawn noctalia msg settings-toggle"
