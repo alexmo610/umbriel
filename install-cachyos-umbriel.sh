@@ -118,7 +118,7 @@ REPO_PACKAGES=(
   filelight
   firefox
   firefox-i18n-cs
-  # flameshot
+  #flameshot
   fprintd
   fsarchiver
   ghostty
@@ -126,6 +126,7 @@ REPO_PACKAGES=(
   git
   glances
   gnome-disk-utility
+  gpu-screen-recorder
   #grsync
   grub
   grub-btrfs-support
@@ -139,7 +140,7 @@ REPO_PACKAGES=(
   gufw
   gum
   gvfs-smb
-  handbrake
+  #handbrake
   hdparm
   hplip
   hwdetect
@@ -242,6 +243,7 @@ REPO_PACKAGES=(
   shelly
   signal-desktop
   simple-scan
+  slurp
   smartmontools
   snapper
   sof-firmware
@@ -369,6 +371,12 @@ if [[ ! -f "$UMBRIEL_CFG/config.toml" ]]; then
       break
     fi
   done
+fi
+
+# Kurzorové efekty pro Noctalia plugin Cursor Effects (čte shaders/community/cursor)
+if [[ -d /usr/share/umbriel/effects/cursor ]]; then
+  mkdir -p "$UMBRIEL_CFG/shaders/community/cursor"
+  cp -an /usr/share/umbriel/effects/cursor/. "$UMBRIEL_CFG/shaders/community/cursor/"
 fi
 
 # --- grafika / ovladače (CachyOS Hardware Detection) -------------------
