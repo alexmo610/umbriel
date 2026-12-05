@@ -14,11 +14,19 @@ set -euo pipefail
 # `umbriel outputs` a případně uprav [events] a [output.*].
 #
 # Použití na ČERSTVÉM CachyOS x86_64:  bash install-cachyos-umbriel.sh
-# Na některých balíčcích vyžaduje sudo (nebo spusť jako root).
+# Spouštěj jako BĚŽNÝ uživatel, ne jako root — sudo si script vyžádá sám.
+# AUR helper (paru/yay) odmítá běžet jako root, proto by AUR část nefungovala.
 # =====================================================================
 
-SUDO=()
-if [[ ${EUID:-$(id -u)} -ne 0 ]]; then SUDO=(sudo); fi
+if [[ ${EUID:-$(id -u)} -eq 0 ]]; then
+  echo "CHYBA: nespouštěj tento script jako root." >&2
+  echo "AUR helper (paru/yay) odmítá běžet jako root, takže by se AUR balíčky nenainstalovaly." >&2
+  echo "Spusť ho jako běžný uživatel:  bash install-cachyos-umbriel.sh" >&2
+  echo "(sudo si script vyžádá sám, jen pro pacman.)" >&2
+  exit 1
+fi
+
+SUDO=(sudo)
 
 # --- kontrola systému --------------------------------------------------
 if [[ "$(uname -m)" != "x86_64" ]]; then
@@ -29,26 +37,8 @@ if ! grep -qi "cachyos" /etc/os-release 2>/dev/null; then
   echo "VAROVÁNÍ: není detekován CachyOS; pokračuji, ale balíčky míří na CachyOS/Arch." >&2
 fi
 
-# --- AUR helper --------------------------------------------------------
-AUR_HELPER=""
-for h in paru yay; do
-  if command -v "$h" >/dev/null 2>&1; then
-    AUR_HELPER="$h"
-    break
-  fi
-done
-
 # --- aktualizace systému ----------------------------------------------
 "${SUDO[@]}" pacman -Syu --noconfirm
-
-if [[ -z "$AUR_HELPER" ]]; then
-  if "${SUDO[@]}" pacman -S --needed --noconfirm paru; then
-    AUR_HELPER=paru
-  else
-    "${SUDO[@]}" pacman -S --needed --noconfirm yay
-    AUR_HELPER=yay
-  fi
-fi
 
 # --- nativní balíčky (CachyOS / Arch repozitáře) -----------------------
 # Pozn.: řádky začínající '#' jsou ZÁMĚRNĚ vyřazené z čisté instalace.
@@ -319,7 +309,7 @@ AUR_PACKAGES=(
   #ai.storyteller.artcraft-launcher
   #ai.storyteller.cadcraft
   #ai.storyteller.filmcraft
-  ai.storyteller.pdfcraft
+  #ai.storyteller.pdfcraft
   #ai.storyteller.photocraft
   #ai.storyteller.soundcraft
   bibata-cursor-theme-bin
@@ -354,8 +344,54 @@ if ((${#REPO_PACKAGES[@]})); then
   "${SUDO[@]}" pacman -S --needed --noconfirm "${REPO_PACKAGES[@]}"
 fi
 
+# --- AUR helper (až po nativních balíčcích) ----------------------------
+# Až tady je jisté, že je k dispozici git i base-devel pro stavbu z AUR.
+AUR_HELPER=""
+for h in paru yay; do
+  if command -v "$h" >/dev/null 2>&1; then
+    AUR_HELPER="$h"
+    break
+  fi
+done
+
+if [[ -z "$AUR_HELPER" ]]; then
+  if "${SUDO[@]}" pacman -S --needed --noconfirm paru; then
+    AUR_HELPER=paru
+  elif "${SUDO[@]}" pacman -S --needed --noconfirm yay; then
+    AUR_HELPER=yay
+  else
+    echo "paru/yay nejsou v repozitářích — stavím yay z AUR..." >&2
+    tmp_yay="$(mktemp -d)"
+    "${SUDO[@]}" pacman -S --needed --noconfirm git base-devel
+    git clone --depth=1 https://aur.archlinux.org/yay.git "$tmp_yay/yay"
+    (cd "$tmp_yay/yay" && makepkg -si --noconfirm)
+    rm -rf "$tmp_yay"
+    AUR_HELPER=yay
+  fi
+fi
+
+# --- AUR balíčky -------------------------------------------------------
+# Kvůli robustnosti: nejdřív hromadně, při chybě po jednom. Jeden
+# neexistující balíček tak nezablokuje instalaci ostatních.
+AUR_INSTALL_FAILED=0
 if ((${#AUR_PACKAGES[@]})); then
-  "$AUR_HELPER" -S --needed --noconfirm "${AUR_PACKAGES[@]}"
+  echo "Instalace AUR balíčků (${#AUR_PACKAGES[@]})..."
+  AUR_FAILED=()
+  if ! "$AUR_HELPER" -S --needed --noconfirm "${AUR_PACKAGES[@]}"; then
+    echo "Hromadná instalace AUR selhala — zkouším balíček po balíčku..." >&2
+    for pkg in "${AUR_PACKAGES[@]}"; do
+      if ! "$AUR_HELPER" -S --needed --noconfirm "$pkg"; then
+        AUR_FAILED+=("$pkg")
+      fi
+    done
+  fi
+  if ((${#AUR_FAILED[@]})); then
+    echo >&2
+    echo "VAROVÁNÍ: tyto AUR balíčky se nepodařilo nainstalovat:" >&2
+    printf '  - %s\n' "${AUR_FAILED[@]}" >&2
+    echo "Zkontroluj názvy (balíček už nemusí být v AUR) a doinstaluj ručně." >&2
+    AUR_INSTALL_FAILED=1
+  fi
 fi
 
 # --- Wayland + Umbriel 0.1.0 -------------------------------------------
@@ -439,6 +475,13 @@ fi
 # --- grafika / ovladače (CachyOS Hardware Detection) -------------------
 if command -v chwd >/dev/null 2>&1; then
   "${SUDO[@]}" chwd -a || true
+fi
+
+if [[ ${AUR_INSTALL_FAILED:-0} -eq 1 ]]; then
+  echo
+  echo "POZOR: instalace doběhla, ale některé AUR balíčky se nenainstalovaly" >&2
+  echo "(seznam výše). Zbytek systému je hotový; chybějící balíčky doinstaluj ručně." >&2
+  exit 1
 fi
 
 echo
