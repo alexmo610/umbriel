@@ -47,14 +47,14 @@ files = [
 #
 [general]
 #autostart = ["noctalia", "ghostty"] # original
-autostart = ["noctalia", "wvkbd" , "kitty" ,"deskflow"]
+autostart = ["noctalia"]
 mod_key = "Super"
 xwayland = true
 xwayland_native_resolution = false
 xwayland_xsettings = true
 xwayland_primary_output = ""
 #nvidia_sync_workaround = true
-show_cheatsheet = true
+show_cheatsheet = false
 focus_on_activate = false
 attach_modal_dialogs = true
 honor_restored_maximize = false
@@ -64,7 +64,7 @@ honor_restored_maximize = false
 # Efeitos Visuais (UmbrielFX)
 # ==============================================================================
 [effects]
-cursor = "trail"
+cursor = "glow"
 border = "pulse"
 
 # autostart = ["noctalia", "kitty"]
@@ -89,9 +89,9 @@ border = "pulse"
 # `umbriel outputs`.
 # https://docs.noctalia.dev/umbriel/configuration/#events
 #
-# [events]
-# lid_close = "umbriel msg output-disable eDP-1"
-# lid_open = "umbriel msg output-enable eDP-1"
+[events]
+lid_close = "umbriel msg output-disable eDP-1"
+lid_open = "umbriel msg output-enable eDP-1"
 
 # ==============================================================================
 # Screencast
@@ -122,14 +122,19 @@ XCURSOR_SIZE = "24"
 # Outputs are machine-specific. Run `umbriel outputs` to find names and modes.
 # https://docs.noctalia.dev/umbriel/outputs/
 #
- [output.DP-1]
+[output.DP-3]
 # mode = "2560x1440@144"
- position = [0, 0]
- scale = 1        # 1.25 original
+position = [2240, 0]
+scale = 1
 # vrr = "fullscreen"
 # hdr = "auto"
 # sdr_transfer = "gamma22" # Or "srgb" for piecewise SDR decoding in HDR.
 focus_at_startup = true
+
+# Interní panel nalevo (šířka eDP je 2240 px).
+[output.eDP-1]
+position = [0, 0]
+scale = 1
 # ==============================================================================
 # Appearance
 # niri: prefer-no-csd, window-rule geometry-corner-radius 2
