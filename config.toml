@@ -1,4 +1,5 @@
 # Umbriel starting configuration
+# tady jsem přidal poznámku 5.12.26
 #
 # Copy this file to ~/.config/umbriel/config.toml. Most changes apply when the
 # file is saved. Check edits with `umbriel config validate`.
