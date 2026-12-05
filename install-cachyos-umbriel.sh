@@ -5,7 +5,13 @@ set -euo pipefail
 # CachyOS x86_64 + Umbriel 0.1.0 (Wayland) — kompletní instalační script
 # Vygenerováno z aktuálního systému: všechny explicitně nainstalované
 # programy (nativní repozitáře + AUR) + Wayland základ + Umbriel.
-# Aktualizováno: 30. 11. 2026 — seznam balíčků podle aktuálního systému.
+# Aktualizováno: 5. 12. 2026 — seznam balíčků + opravy pro práci se
+# zavřeným víkem na externím monitoru:
+#   * logind: zavřené víko nikdy neuspí (HandleLidSwitch=ignore)
+#   * Umbriel: [events] vypne interní panel (eDP-1), když je víko zavřené
+#   * Umbriel: autostart jen Noctalia, cheatsheet se na startu neotevírá
+# Pozn.: názvy výstupů (eDP-1, DP-3) jsou stroj-specifické — ověř
+# `umbriel outputs` a případně uprav [events] a [output.*].
 #
 # Použití na ČERSTVÉM CachyOS x86_64:  bash install-cachyos-umbriel.sh
 # Na některých balíčcích vyžaduje sudo (nebo spusť jako root).
@@ -45,6 +51,9 @@ if [[ -z "$AUR_HELPER" ]]; then
 fi
 
 # --- nativní balíčky (CachyOS / Arch repozitáře) -----------------------
+# Pozn.: řádky začínající '#' jsou ZÁMĚRNĚ vyřazené z čisté instalace.
+# Na existujícím systému se nic nemaže — skript pouze doinstalovává
+# chybějící balíčky (--needed). Platí i pro AUR_PACKAGES níže.
 REPO_PACKAGES=(
   7zip
   accountsservice
@@ -91,7 +100,9 @@ REPO_PACKAGES=(
   cantarell-fonts
   cava
   ccache
+  chatgpt-desktop-bin
   chwd
+  claude-desktop
   cpupower
   cryptsetup
   cups
@@ -202,10 +213,10 @@ REPO_PACKAGES=(
   noto-fonts-emoji
   nss-mdns
   okular
-  #ollama
-  #ollama-rocm
+  ollama
+  ollama-rocm
   opencl-mesa
-  #opencode
+  opencode
   openssh
   os-prober
   pacman-contrib
@@ -286,7 +297,7 @@ REPO_PACKAGES=(
   which
   wine
   wireplumber
-  #wireshark-qt
+  wireshark-qt
   wpa_supplicant
   xdg-user-dirs
   xf86-video-amdgpu
@@ -297,7 +308,7 @@ REPO_PACKAGES=(
   xsel
   yay
   yazi
-  #zed
+  zed
   zen-browser-bin
   zip
   zoxide
@@ -308,10 +319,11 @@ AUR_PACKAGES=(
   #ai.storyteller.artcraft-launcher
   #ai.storyteller.cadcraft
   #ai.storyteller.filmcraft
-  #ai.storyteller.pdfcraft
+  ai.storyteller.pdfcraft
   #ai.storyteller.photocraft
   #ai.storyteller.soundcraft
   bibata-cursor-theme-bin
+  deepseek-harness-desktop
   #deckcraft-bin
   #duplicati-bin
   gnome-encfs-manager-bin
@@ -334,7 +346,7 @@ AUR_PACKAGES=(
   #streamripper
   #streamtuner2
   #tributary
-  #wordcraft-bin
+  wordcraft-bin
   ytdlp-gui
 )
 
@@ -379,6 +391,51 @@ if [[ -d /usr/share/umbriel/effects/cursor ]]; then
   cp -an /usr/share/umbriel/effects/cursor/. "$UMBRIEL_CFG/shaders/community/cursor/"
 fi
 
+# --- zavřené víko: nikdy neuspávat ------------------------------------
+# Práce na externím monitoru se zavřeným notebookem. Drop-in přežije
+# aktualizace i restart systemd-logind.
+"${SUDO[@]}" mkdir -p /etc/systemd/logind.conf.d
+cat <<'EOF' | "${SUDO[@]}" tee /etc/systemd/logind.conf.d/90-lid-ignore.conf >/dev/null
+[Login]
+HandleLidSwitch=ignore
+HandleLidSwitchExternalPower=ignore
+HandleLidSwitchDocked=ignore
+EOF
+"${SUDO[@]}" systemctl reload systemd-logind 2>/dev/null || true
+
+# --- doladění Umbriel configu (idempotentní) --------------------------
+UM_CFG="$UMBRIEL_CFG/config.toml"
+if [[ -f "$UM_CFG" ]]; then
+  # cheatsheet se na startu neotevírá; ručně ho otevře Ctrl+Shift+U
+  if grep -qE '^[[:space:]]*show_cheatsheet[[:space:]]*=' "$UM_CFG"; then
+    sed -i -E 's|^[[:space:]]*show_cheatsheet[[:space:]]*=.*|show_cheatsheet = false|' "$UM_CFG"
+  elif grep -qE '^\[general\]' "$UM_CFG"; then
+    sed -i '/^\[general\]/a show_cheatsheet = false' "$UM_CFG"
+  fi
+
+  # na startu spouštět jen shell Noctalia (žádný terminál, wvkbd, deskflow)
+  if grep -qE '^[[:space:]]*autostart[[:space:]]*=' "$UM_CFG"; then
+    sed -i -E 's|^[[:space:]]*autostart[[:space:]]*=.*|autostart = ["noctalia"]|' "$UM_CFG"
+  elif grep -qE '^\[general\]' "$UM_CFG"; then
+    sed -i '/^\[general\]/a autostart = ["noctalia"]' "$UM_CFG"
+  fi
+
+  # zavřené víko = interní panel pryč, všechna okna na externím monitoru
+  if grep -qE '^\[events\]' "$UM_CFG"; then
+    grep -qE '^lid_close[[:space:]]*=' "$UM_CFG" || \
+      sed -i '/^\[events\]/a lid_close = "umbriel msg output-disable eDP-1"' "$UM_CFG"
+    grep -qE '^lid_open[[:space:]]*=' "$UM_CFG" || \
+      sed -i '/^\[events\]/a lid_open = "umbriel msg output-enable eDP-1"' "$UM_CFG"
+  else
+    cat >> "$UM_CFG" <<'EOF'
+
+[events]
+lid_close = "umbriel msg output-disable eDP-1"
+lid_open = "umbriel msg output-enable eDP-1"
+EOF
+  fi
+fi
+
 # --- grafika / ovladače (CachyOS Hardware Detection) -------------------
 if command -v chwd >/dev/null 2>&1; then
   "${SUDO[@]}" chwd -a || true
@@ -388,4 +445,5 @@ echo
 echo "Hotovo. Restartuj počítač."
 echo "Pak z displejového manažeru vyber relaci Umbriel, nebo na TTY spusť: start-umbriel"
 echo "Výchozí klávesa: Mod+Enter otevře kitty, samotná Mod otevře launcher (Noctalia)."
+echo "Zavřené víko notebook neuspí a interní panel se vypne (Umbriel [events])."
 echo "Konfigurace: ${XDG_CONFIG_HOME:-$HOME/.config}/umbriel/config.toml"
