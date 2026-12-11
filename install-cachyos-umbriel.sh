@@ -203,8 +203,9 @@ REPO_PACKAGES=(
   noto-fonts-emoji
   nss-mdns
   okular
-  ollama
-  ollama-rocm
+  # ollama
+  # ollama-rocm
+
   opencl-mesa
   opencode
   openssh
@@ -313,7 +314,6 @@ AUR_PACKAGES=(
   #ai.storyteller.photocraft
   #ai.storyteller.soundcraft
   bibata-cursor-theme-bin
-  deepseek-harness-desktop
   #deckcraft-bin
   #duplicati-bin
   gnome-encfs-manager-bin
@@ -458,12 +458,12 @@ if [[ -f "$UM_CFG" ]]; then
 
   # zavřené víko = interní panel pryč, všechna okna na externím monitoru
   if grep -qE '^\[events\]' "$UM_CFG"; then
-    grep -qE '^lid_close[[:space:]]*=' "$UM_CFG" || \
+    grep -qE '^lid_close[[:space:]]*=' "$UM_CFG" ||
       sed -i '/^\[events\]/a lid_close = "umbriel msg output-disable eDP-1"' "$UM_CFG"
-    grep -qE '^lid_open[[:space:]]*=' "$UM_CFG" || \
+    grep -qE '^lid_open[[:space:]]*=' "$UM_CFG" ||
       sed -i '/^\[events\]/a lid_open = "umbriel msg output-enable eDP-1"' "$UM_CFG"
   else
-    cat >> "$UM_CFG" <<'EOF'
+    cat >>"$UM_CFG" <<'EOF'
 
 [events]
 lid_close = "umbriel msg output-disable eDP-1"
